@@ -1,0 +1,9 @@
+# 运行产物
+cweather1030_output/
+
+# Agent 私有数据
+.workbuddy/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
