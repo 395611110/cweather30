@@ -1,7 +1,7 @@
-# cweather1030 代码审核报告
+# cweather30 代码审核报告
 
 **审核日期**：2026-11-17  
-**审核版本**：main（scripts/cweather1030.py 1901 行）  
+**审核版本**：main（scripts/cweather30.py 1901 行）  
 **审核范围**：主脚本、内置农历库、城市索引、自检套件  
 **整体评价**：**优秀** —— 架构清晰、边界处理完善、测试覆盖全面、零外部依赖、生产就绪
 
@@ -11,7 +11,7 @@
 
 ### 1.1 整体架构
 ```
-cweather1030.py (1901 行)
+cweather30.py (1901 行)
 ├── 城市解析模块 (load_cities, resolve_city, list_cities)          ~60 行
 ├── 日期解析模块 (parse_date_query, _cn_num, _cn_month)             ~55 行
 ├── 窗口构造模块 (years_recent, solar_center, lunar_to_solar,
@@ -32,8 +32,8 @@ cweather1030.py (1901 行)
 
 ### 1.2 内置农历库 (vendor/_lunar_python)
 - 完整的公历↔农历转换、节气计算、干支纪年、节日判定
-- 约 3000 行纯 Python，结构模块化（Lunar, Solar, LunarMonth, JieQi 等）
-- cweather1030 仅使用核心转换接口：`Lunar.fromYmd`, `Solar.fromYmd`, `getJieQiTable`, `getMonthInChinese`, `getDayInChinese`
+- 约 7079 行纯 Python（34 个文件），结构模块化（Lunar, Solar, LunarMonth, JieQi 等）
+- cweather30 仅使用核心转换接口：`Lunar.fromYmd`, `Solar.fromYmd`, `getJieQiTable`, `getMonthInChinese`, `getDayInChinese`
 
 ---
 
@@ -263,18 +263,19 @@ while os.path.exists(html_path):
 
 ## 5. 自检套件 (`run_selftest`) —— ⭐⭐⭐⭐⭐
 
-**127 个测试用例，全量通过**（见运行输出）
+**103 个测试用例，全量通过**（见运行输出；分类按 `--selftest` 的 PASS 行逐条统计，合计 103）
 
 ### 覆盖维度
 | 类别 | 用例数 | 关键场景 |
 |------|--------|----------|
-| 日期解析 | 25 | 公历/农历/节日/裸写/闰月/非法拒绝/G1回归 |
-| 年份序列 | 4 | 倒序/长度/含当前年 |
-| 公历/农历转换 | 8 | 闰年/平年/闰月/小月无三十/除夕 |
-| 锚点与窗口 | 10 | 公历/农历口径/除夕/闰月/年份倒序/窗口长度 |
+| 日期解析 | 19 | 公历/农历/节日/裸写/闰月/非法拒绝/G1回归 |
+| 年份序列 | 2 | 倒序/长度/含当前年 |
+| 农历/公历转换 | 7 | 闰年/平年/闰月/小月无三十/除夕 |
+| 锚点与窗口 | 9 | 公历/农历口径/除夕/闰月/年份倒序/窗口长度 |
+| 文件名/锚定年 | 4 | 查询日期+生成时刻/日期槽/锚定年随当前年变化 |
 | 城市解析 | 3 | 精确/带省/索引数量 |
 | 数据附加 | 2 | 4指标键/值正确性 |
-| HTML 生成 | 82 | Canvas/无SVG/红线标注/页签/开关/图例/降水图示/锚定线/统一标尺/悬停/极值/均线/节气/胶囊/边界/懒绘/触屏/防抖/结构/国际化 |
+| HTML/交互 | 55 | Canvas/无SVG/红线标注/页签/开关/图例/降水图示/锚定线/统一标尺/悬停/极值/均线/节气/胶囊/边界/懒绘/触屏/防抖/结构/国际化 |
 | file_url | 2 | 绝对路径/中文空格转义 |
 
 **回归测试亮点**：
@@ -293,10 +294,9 @@ while os.path.exists(html_path):
 
 | 问题 | 位置 | 建议 |
 |------|------|------|
-| **城市索引编码问题** | `assets/city_index.json` | 文件保存为 UTF-8 但读取时显示乱码（可能是 BOM 或编码标记问题），建议显式 `encoding="utf-8-sig"` 或确认文件编码 |
 | **农历库异常类型过宽** | `vendor/_lunar_python/*.py` | 多处 `raise Exception(...)`，建议定义自定义异常类（如 `LunarError`, `SolarError`）便于上层精准捕获 |
 | **节气表缓存无上限** | `_JIEQI_TABLE_CACHE` | 长时间运行可能内存增长，建议加 LRU 或定期清理（当前单次运行无影响） |
-| **User-Agent 固定** | `UA = "cweather1030-skill/1.0..."` | 可考虑加入版本号或联系方式，符合 API 礼仪 |
+| **User-Agent 固定** | `UA = "cweather30-skill/1.0..."` | 可考虑加入版本号或联系方式，符合 API 礼仪 |
 
 ### 6.2 低优先级（代码洁癖）
 
@@ -348,20 +348,20 @@ while os.path.exists(html_path):
 
 ```bash
 # 自检
-python cweather1030.py --selftest
-# → SELFTEST PASS (127/127)
+python cweather30.py --selftest
+# → SELFTEST PASS（103 项 PASS，0 项 FAIL；末行 SELFTEST PASS）
 
 # 城市搜索
-python cweather1030.py --list-cities 昆明
+python cweather30.py --list-cities 昆明
 # → 匹配城市 1 个：昆明（云南）lat=25.039 lon=102.719
 
 # 生成报告
-python cweather1030.py "昆明" "11月5日" --years 5 --window 10
-# → 生成 HTML 到 ./cweather1030_output/，stdout 输出 Markdown 摘要
+python cweather30.py "昆明" "11月5日" --years 5 --window 10
+# → 生成 HTML 到 ./cweather30_output/，stdout 输出 Markdown 摘要
 ```
 
 **生成报告验证**：
-- 文件大小：约 600-800 KB（含 31×2 个 Canvas 数据）
+- 文件大小：实测约 321 KB（默认 31 年 × 2 口径共 62 张图，数据内嵌；文件体积随城市名长度与年份数据略有浮动）
 - 浏览器直开：双页签、31 年图表、悬停吸附、图层开关、展开表、节气标注均正常
 - 移动端：触屏横向拖动读数、纵向滚动页面、tooltip 自适应
 
@@ -385,15 +385,15 @@ python cweather1030.py "昆明" "11月5日" --years 5 --window 10
 
 ## 11. 结论
 
-**cweather1030 是一个生产级、零依赖、高鲁棒性的历史天气查询技能。**
+**cweather30 是一个生产级、零依赖、高鲁棒性的历史天气查询技能。**
 
 - ✅ **核心逻辑无 Bug**：日期解析、农历转换、窗口构造、锚点计算均经过充分回归测试
 - ✅ **边界情况全覆盖**：闰年/平年、闰月/小月、除夕、2/29、ERA5 滞后、未来窗口
 - ✅ **前端交互专业级**：Canvas 高性能渲染、懒绘、rAF 合并、磁吸吸附、极值合并、触屏支持
 - ✅ **零外部依赖**：标准库 + 内置农历库，任意 Python 3.8+ 环境即可运行
-- ✅ **自检 127 用例全通过**：回归保护完善
+- ✅ **自检 103 用例全通过**：回归保护完善
 
-**建议**：合并前修复城市索引编码显示问题、考虑加类型提示、补充 CHANGELOG。其余为锦上添花。
+**建议**：可考虑加类型提示、补充 CHANGELOG。其余为锦上添花。（原「城市索引编码显示问题」经核实为误报：文件为 UTF-8 无 BOM，脚本已按 UTF-8 正常读取，无需 `utf-8-sig`。）
 
 ---
 

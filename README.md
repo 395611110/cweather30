@@ -1,4 +1,4 @@
-# cweather1030
+# cweather30
 
 给出「城市 + 日期」，生成该城市**当前年 + 过去 30 年**、每年「该日期前后各 15 天」的逐日历史天气，并输出一个**单文件交互式 HTML 报告**。
 
@@ -19,8 +19,8 @@
 整个目录即一个技能。将本仓库放到你的技能目录之一：
 
 ```
-~/.agents/skills/cweather1030/      # 用户级，所有项目可用
-<project>/.agents/skills/cweather1030/   # 项目级，仅该项目可用
+~/.agents/skills/cweather30/      # 用户级，所有项目可用
+<project>/.agents/skills/cweather30/   # 项目级，仅该项目可用
 ```
 
 ZCode 会自动发现 `SKILL.md` 并在匹配到城市历史天气类请求时触发。
@@ -28,9 +28,9 @@ ZCode 会自动发现 `SKILL.md` 并在匹配到城市历史天气类请求时�
 ## 用法
 
 ```bash
-python scripts/cweather1030.py "昆明" "11月5日"
-python scripts/cweather1030.py "北京" "中秋"
-python scripts/cweather1030.py "浙江台州" "6月1日" --years 5 --window 7 --lang en
+python scripts/cweather30.py "昆明" "11月5日"
+python scripts/cweather30.py "北京" "中秋"
+python scripts/cweather30.py "浙江台州" "6月1日" --years 5 --window 7 --lang en
 ```
 
 常用参数：
@@ -41,7 +41,7 @@ python scripts/cweather1030.py "浙江台州" "6月1日" --years 5 --window 7 --
 | `--window N` | 锚定日前后各 N 天（默认 15，上限 30） |
 | `--end-year Y` | 当前年，默认今年 |
 | `--lang zh/en` | 输出语言，默认中文 |
-| `--out DIR` | 输出目录，默认 `./cweather1030_output/` |
+| `--out DIR` | 输出目录，默认 `./cweather30_output/` |
 | `--open` | 生成后自动打开报告所在文件夹 |
 | `--list-cities 关键词` | 模糊搜索支持的城市 |
 | `--selftest` | 运行内置 103 项回归自检 |
@@ -51,16 +51,16 @@ python scripts/cweather1030.py "浙江台州" "6月1日" --years 5 --window 7 --
 ## 自检
 
 ```bash
-python scripts/cweather1030.py --selftest
+python scripts/cweather30.py --selftest
 ```
 
 ## 文件结构
 
 ```
-cweather1030/
+cweather30/
 ├── SKILL.md                 # 技能说明与触发条件
 ├── scripts/
-│   ├── cweather1030.py      # 主脚本（含自检套件）
+│   ├── cweather30.py      # 主脚本（含自检套件）
 │   └── vendor/_lunar_python/ # 内置农历库
 ├── assets/city_index.json   # 392 个城市坐标索引
 ├── references/data_notes.md # 数据口径与算法说明

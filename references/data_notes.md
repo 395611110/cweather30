@@ -1,4 +1,4 @@
-# cweather1030 数据口径与算法说明
+# cweather30 数据口径与算法说明
 
 ## 功能定义
 
@@ -175,6 +175,6 @@ HTML **不使用 SVG**：图表由 HTML `<canvas>` 2D 上下文在浏览器端�
 
 - 修改城市清单/坐标：编辑 `assets/city_index.json`（`n/p/lat/lon/keys`）。该索引源自参考项目
   `cweather` 的离线构建（坐标已内置，日常无需重建）。
-- 改任何代码后务必跑 `python scripts/cweather1030.py --selftest`（103 项断言：日期解析（含裸农历写法）、非法日期拒绝、闰月、除夕、参数边界、
+- 改任何代码后务必跑 `python scripts/cweather30.py --selftest`（103 项断言：日期解析（含裸农历写法）、非法日期拒绝、闰月、除夕、参数边界、
   除夕换算、窗口构造、城市解析、4 指标附加、文件名格式（查询日期+生成时刻）、HTML/Canvas 结构与英文 UI）。
 - 升级农历库：替换 `scripts/vendor/_lunar_python/` 整个包目录即可（保持相对导入结构）。

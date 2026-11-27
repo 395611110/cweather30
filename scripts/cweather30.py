@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-cweather1030 —— 中国城市「当前年 + 过去 30 年 · 某日期前后 15 天」历史天气（公历 + 农历）
+cweather30 —— 中国城市「当前年 + 过去 30 年 · 某日期前后 15 天」历史天气（公历 + 农历）
 
 输入「城市 + 日期」→ 当前年 + 过去 30 年（共 31 年），每年取「该日期前后各 15 天」(共 31 天窗口) 的
 逐日历史天气，生成一个交互式 HTML 报告：
@@ -18,13 +18,13 @@ cweather1030 —— 中国城市「当前年 + 过去 30 年 · 某日期前后 
 图表为 HTML Canvas + 原生 JS，单文件零外部依赖，不使用 SVG。
 
 用法:
-  python cweather1030.py "昆明" "11月5日"
-  python cweather1030.py "北京" "农历8月15日"
-  python cweather1030.py "浙江台州" "中秋"
-  python cweather1030.py "苏州" "6月1日" --years 5 --window 10
-  python cweather1030.py "昆明" "11月5日" --lang en
-  python cweather1030.py --list-cities 州
-  python cweather1030.py --selftest
+  python cweather30.py "昆明" "11月5日"
+  python cweather30.py "北京" "农历8月15日"
+  python cweather30.py "浙江台州" "中秋"
+  python cweather30.py "苏州" "6月1日" --years 5 --window 10
+  python cweather30.py "昆明" "11月5日" --lang en
+  python cweather30.py --list-cities 州
+  python cweather30.py --selftest
 
 退出码: 0 成功 · 3 城市不识别 · 4 无数据 · 5 输入错误 · 6 网络失败
 """
@@ -55,7 +55,7 @@ from _lunar_python import Solar, Lunar, LunarMonth  # noqa: E402
 
 ASSETS_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, "..", "assets"))
 API_URL = "https://archive-api.open-meteo.com/v1/archive"
-UA = "cweather1030-skill/1.0 (portable skill; stdlib-only)"
+UA = "cweather30-skill/1.0 (portable skill; stdlib-only)"
 
 EX_NOT_FOUND, EX_NO_DATA, EX_BAD_INPUT, EX_NETWORK = 3, 4, 5, 6
 TODAY = _dt.date.today()
@@ -63,7 +63,7 @@ METRIC_KEYS = ("tmax", "tavg", "tmin", "prcp")
 
 
 def log(msg):
-    sys.stderr.write("[cweather1030] " + msg + "\n")
+    sys.stderr.write("[cweather30] " + msg + "\n")
 
 
 def die(msg, code=EX_BAD_INPUT):
@@ -1575,14 +1575,14 @@ def run_selftest():
 # ---------------------------------------------------------------- 主流程
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        prog="cweather1030",
+        prog="cweather30",
         description="当前年+过去30年·某日期前后15天历史天气（公历+农历，每年一张交互图，交互式 HTML）")
     ap.add_argument("city", nargs="?", help="城市名，如 昆明 / 浙江台州 / kunming")
     ap.add_argument("date", nargs="?", help="日期，如 11月5日 / 农历8月15 / 中秋")
     ap.add_argument("--years", type=int, default=30, help="过去 N 年（不含当前年，默认 30；报告共 N+1 年）")
     ap.add_argument("--window", type=int, default=15, help="锚定日前后各 N 天（默认 15，即 31 天窗口）")
     ap.add_argument("--end-year", type=int, default=None, help="当前年（默认今年）；过去 N 年 = 当前年-1 … 当前年-N")
-    ap.add_argument("--out", default=None, help="输出目录（默认 ./cweather1030_output）")
+    ap.add_argument("--out", default=None, help="输出目录（默认 ./cweather30_output）")
     ap.add_argument("--open", action="store_true",
                     help="生成后自动打开报告所在文件夹（Windows 资源管理器并选中该文件；macOS Finder 显示；Linux 打开目录）")
     ap.add_argument("--lang", choices=["zh", "en"], default="zh", help="输出语言（默认中文）")
@@ -1607,7 +1607,7 @@ def main(argv=None):
         sys.exit(0)
 
     if not args.city or not args.date:
-        die("用法: python cweather1030.py \"城市\" \"日期\"  （如 \"昆明\" \"11月5日\"）；"
+        die("用法: python cweather30.py \"城市\" \"日期\"  （如 \"昆明\" \"11月5日\"）；"
             "或用 --help 查看全部选项", EX_BAD_INPUT)
 
     city, amb = resolve_city(args.city, cities)
@@ -1678,7 +1678,7 @@ def main(argv=None):
         attach_values(wins[kind], table)
         attach_jieqi(wins[kind])
 
-    out_dir = args.out or os.path.join(os.getcwd(), "cweather1030_output")
+    out_dir = args.out or os.path.join(os.getcwd(), "cweather30_output")
     os.makedirs(out_dir, exist_ok=True)
 
     # 英文模式：城市名取拼音别名、日期用数字形式，避免文件名/标题混入中文
@@ -1818,9 +1818,9 @@ def main(argv=None):
          if args.lang == "zh" else
          "Red dashed line marks each tab's anchor day (day 0 on the X axis)"),
     ]
-    footer = ("cweather1030 · 生成 %s · 仅供参考" % TODAY.isoformat()
+    footer = ("cweather30 · 生成 %s · 仅供参考" % TODAY.isoformat()
               if args.lang == "zh" else
-              "cweather1030 · generated %s · reference only" % TODAY.isoformat())
+              "cweather30 · generated %s · reference only" % TODAY.isoformat())
     html = build_html(page_title, sub_lines, wins, args.lang, window, footer,
                       anchor_label=_anchor_disp, solar_label=_solar_disp)
     html_path = os.path.join(out_dir, base + ".html")

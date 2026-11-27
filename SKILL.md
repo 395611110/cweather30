@@ -1,15 +1,15 @@
 ---
-name: cweather1030
-description: 给出「城市 + 日期」，返回该城市当前年 + 过去 30 年（共 31 年）、每年「该日期前后各 15 天」(31 天窗口) 的历史逐日天气，生成一个交互式 HTML 报告：公历口径 / 农历口径两个页签，每个口径下「每年一张图」——主图为最高/平均/最低三条温度折线，下方副图为降水柱状图，可悬停读数、开关图层、展开数据表。Use whenever the user wants a city's historical weather around a specific calendar day across the last ~30 years drawn as per-year charts — e.g. "昆明11月5日前后15天历年天气折线图"、"北京中秋近三十年气温曲线"、"我生日那天前后半个月这三十年冷不冷"、"苏州历年6月1日前后气温降水对比"、"近三十年同一天前后天气图"、"cweather1030"、"c天气1030". Also use when the user asks to compare a day's surrounding weather window across many years for a Chinese city (public + lunar calendar). NOT for real-time forecast / future weather (本技能只做历史再分析，不做预报).
+name: cweather30
+description: 给出「城市 + 日期」，返回该城市当前年 + 过去 30 年（共 31 年）、每年「该日期前后各 15 天」(31 天窗口) 的历史逐日天气，生成一个交互式 HTML 报告：公历口径 / 农历口径两个页签，每个口径下「每年一张图」——主图为最高/平均/最低三条温度折线，下方副图为降水柱状图，可悬停读数、开关图层、展开数据表。Use whenever the user wants a city's historical weather around a specific calendar day across the last ~30 years drawn as per-year charts — e.g. "昆明11月5日前后15天历年天气折线图"、"北京中秋近三十年气温曲线"、"我生日那天前后半个月这三十年冷不冷"、"苏州历年6月1日前后气温降水对比"、"近三十年同一天前后天气图"、"cweather30"、"c天气30". Also use when the user asks to compare a day's surrounding weather window across many years for a Chinese city (public + lunar calendar). NOT for real-time forecast / future weather (本技能只做历史再分析，不做预报).
 ---
 
-# cweather1030 — 当前年 + 过去 30 年 · 某日期前后 15 天 · 公历/农历交互式 HTML 报告
+# cweather30 — 当前年 + 过去 30 年 · 某日期前后 15 天 · 公历/农历交互式 HTML 报告
 
 用户给出 **城市 + 日期**，本技能取**当前年 + 过去 30 年（共 31 年）**、每年「该日期前后各 15 天」共 31 天的逐日历史天气，生成 **一个单文件交互式 HTML 报告**：
 
 - **两个口径页签**：`公历口径` / `农历口径`。
 - **每个口径下「每年一张图」**：主图 = **最高 / 平均 / 最低** 三条温度折线，下方副图 = **降水柱状图**；X 轴共用「相对锚定日的天数」（−15…+15，0 = 该口径锚定日）。年度图表按**年份倒序**排列（最近年份在最前，如 2026 → 2017），逐年摘要同序；页末说明里的年份范围仍按「早 ~ 晚」自然读法显示。
-- **页末说明**：数据源、城市坐标、取数区间、年份范围、两口径与红线含义等介绍性文字**保持原来的朴素灰字样式，原样放在页脚那句 `cweather1030 · … 仅供参考` 之下**（所有年份图之后、页面最底部），不加标题、不加卡片边框；页面顶部只保留标题、页签与图层开关，开页即见图表。
+- **页末说明**：数据源、城市坐标、取数区间、年份范围、两口径与红线含义等介绍性文字**保持原来的朴素灰字样式，原样放在页脚那句 `cweather30 · … 仅供参考` 之下**（所有年份图之后、页面最底部），不加标题、不加卡片边框；页面顶部只保留标题、页签与图层开关，开页即见图表。
 - **红色锚定线按口径区分**（重要，别误读成"用户给的那一天"）：
   - 公历口径：标「**11月5日**」——用户给的公历日，每年同日、恒定。
   - 农历口径：标「**农历九月廿七**」——取「今年该公历日对应的农历日」逐年对应，公历日期逐年浮动（如 2017=11-15、2018=11-04…2026=11-05）。这是农历的本质，不是数据错位。
@@ -33,34 +33,34 @@ description: 给出「城市 + 日期」，返回该城市当前年 + 过去 30 
 
 ## 第一步：运行查询
 
-脚本路径为本技能目录下 `scripts/cweather1030.py`。城市与日期**必须加引号**（含中文与空格）：
+脚本路径为本技能目录下 `scripts/cweather30.py`。城市与日期**必须加引号**（含中文与空格）：
 
 ```bash
 # Windows 用 python，macOS/Linux 用 python3（下同，按目标系统选择其一）
-python scripts/cweather1030.py "昆明" "11月5日"
+python scripts/cweather30.py "昆明" "11月5日"
 
 # 农历输入 / 节日名（带或不带「农历」前缀均可——含初/廿/卅或正/冬/腊月的写法自动判农历）
-python scripts/cweather1030.py "北京" "农历8月15日"
-python scripts/cweather1030.py "北京" "中秋"
-python scripts/cweather1030.py "北京" "正月初一"     # 无前缀农历写法：判为农历正月初一（春节），不是公历1月1日
+python scripts/cweather30.py "北京" "农历8月15日"
+python scripts/cweather30.py "北京" "中秋"
+python scripts/cweather30.py "北京" "正月初一"     # 无前缀农历写法：判为农历正月初一（春节），不是公历1月1日
 
 # 城市带省份消歧（苏州/宿州、台州/泰州、玉林/榆林…）
-python scripts/cweather1030.py "浙江台州" "6月1日"
+python scripts/cweather30.py "浙江台州" "6月1日"
 
 # 常用选项
-python scripts/cweather1030.py "昆明" "11月5日" --years 5          # 过去 5 年 + 当前年（共 6 年；默认过去 30 年）
-python scripts/cweather1030.py "昆明" "11月5日" --window 7         # 前后各 7 天（默认 15）
-python scripts/cweather1030.py "昆明" "11月5日" --lang en          # 英文 UI/标题/摘要
-python scripts/cweather1030.py "昆明" "11月5日" --end-year 2024     # 截止年份（默认今年）
-python scripts/cweather1030.py "昆明" "11月5日" --out DIR          # 指定输出目录
+python scripts/cweather30.py "昆明" "11月5日" --years 5          # 过去 5 年 + 当前年（共 6 年；默认过去 30 年）
+python scripts/cweather30.py "昆明" "11月5日" --window 7         # 前后各 7 天（默认 15）
+python scripts/cweather30.py "昆明" "11月5日" --lang en          # 英文 UI/标题/摘要
+python scripts/cweather30.py "昆明" "11月5日" --end-year 2024     # 截止年份（默认今年）
+python scripts/cweather30.py "昆明" "11月5日" --out DIR          # 指定输出目录
 ```
 
 辅助命令：
 
 ```bash
-python scripts/cweather1030.py --list-cities 州      # 模糊搜索支持的城市
-python scripts/cweather1030.py --selftest           # 内置 103 项回归自检（约 1 秒，PASS/FAIL 逐条）
-python scripts/cweather1030.py --help               # 查看全部参数
+python scripts/cweather30.py --list-cities 州      # 模糊搜索支持的城市
+python scripts/cweather30.py --selftest           # 内置 103 项回归自检（约 1 秒，PASS/FAIL 逐条）
+python scripts/cweather30.py --help               # 查看全部参数
 ```
 
 ### 参数速查
@@ -73,7 +73,7 @@ python scripts/cweather1030.py --help               # 查看全部参数
 | `--window N` | 锚定日前后各 N 天（默认 15 → 31 天窗口；上限 30） |
 | `--end-year Y` | 当前年，默认今年；过去 N 年 = 当前年-1 … 当前年-N |
 | `--lang zh/en` | 输出语言（默认中文）；en 时标题/摘要/图内文案/表头英文化 |
-| `--out DIR` | 输出目录，默认 `./cweather1030_output/` |
+| `--out DIR` | 输出目录，默认 `./cweather30_output/` |
 | `--open` | 生成后自动打开报告所在文件夹（Windows 资源管理器并选中该文件；macOS Finder 显示；Linux 打开目录） |
 | `--list-cities 关键词` | 模糊搜索城市并退出 |
 | `--selftest` | 运行内置回归自检并退出 |
@@ -113,4 +113,4 @@ python scripts/cweather1030.py --help               # 查看全部参数
 - **网络失败（退出码 6）**：仅网络类错误（连接失败/超时/5xx/429）自动重试 1 次；4xx 与非 JSON 响应直接报错、不做无意义重试（4xx 多为日期超出归档范围），单次调用最坏约 90 秒。确认可达 `archive-api.open-meteo.com`（免费、无密钥）。国内网络波动常见，稍后重试即可。
 - **HTTP 400 / 参数错误**：`--end-year` 超出 1940..今年、或所选窗口全在未来时，脚本会在取数前以退出码 5/4 明确报错（不再误报为网络失败）；`end_date` 已自动裁剪到今天。
 - **HTML 打不开/图空白**：用任意现代浏览器打开（需启用 JS，Canvas 由脚本绘制）；数据以 HTML 报告内的交互式数据表为准。若在本地以 `file://` 打开，个别浏览器对本地文件有限制，可起一个静态服务 `python -m http.server` 后访问。
-- 改任何代码后务必跑 `python scripts/cweather1030.py --selftest`。
+- 改任何代码后务必跑 `python scripts/cweather30.py --selftest`。
